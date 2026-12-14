@@ -24,23 +24,23 @@ describe('nó retrieve', () => {
   it('embeda a pergunta e devolve os documentos encontrados (top-k padrão 5)', async () => {
     const { vetor, docs, embeddings, buscarSimilares, retrieve } = montar();
 
-    const resultado = await retrieve({ pergunta: 'Qual a receita da Petrobras?' });
+    const resultado = await retrieve({ question: 'Qual a receita da Petrobras?' });
 
     expect(embeddings.embedQuery).toHaveBeenCalledWith('Qual a receita da Petrobras?');
     expect(buscarSimilares).toHaveBeenCalledWith(vetor, 5);
-    expect(resultado).toEqual({ documentos: docs });
+    expect(resultado).toEqual({ documents: docs });
   });
 
   it('respeita topK customizado', async () => {
     const { vetor, buscarSimilares, retrieve } = montar(3);
-    await retrieve({ pergunta: 'lucro?' });
+    await retrieve({ question: 'lucro?' });
     expect(buscarSimilares).toHaveBeenCalledWith(vetor, 3);
   });
 
-  it.each(['', '   '])('lança erro quando a pergunta é vazia (%j)', async (pergunta) => {
+  it.each(['', '   '])('lança erro quando a pergunta é vazia (%j)', async (question) => {
     const { embeddings, buscarSimilares, retrieve } = montar();
 
-    await expect(retrieve({ pergunta })).rejects.toThrow(/pergunta está vazia/);
+    await expect(retrieve({ question })).rejects.toThrow(/pergunta está vazia/);
     expect(embeddings.embedQuery).not.toHaveBeenCalled();
     expect(buscarSimilares).not.toHaveBeenCalled();
   });

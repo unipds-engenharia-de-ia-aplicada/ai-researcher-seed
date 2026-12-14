@@ -14,6 +14,7 @@
   "dependencies": {
     "@langchain/core": "1.5.3",
     "@langchain/google-vertexai": "2.3.9",
+    "@langchain/langgraph": "1.8.0",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "zod": "4.4.3"

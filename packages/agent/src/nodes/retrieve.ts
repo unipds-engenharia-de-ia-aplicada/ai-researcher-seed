@@ -13,19 +13,19 @@ export interface RetrieveDeps {
 }
 
 export interface RetrieveEstado {
-  pergunta: string;
+  question: string;
 }
 
 export interface RetrieveAtualizacao {
-  documentos: DocumentoRecuperado[];
+  documents: DocumentoRecuperado[];
 }
 
 /** Factory do nó `retrieve`: sem imports globais de rede/banco, tudo chega por parâmetro. */
 export function criarRetrieve({ embeddings, buscarSimilares, topK = TOP_K_PADRAO }: RetrieveDeps) {
   return async function retrieve(estado: RetrieveEstado): Promise<RetrieveAtualizacao> {
-    const pergunta = estado.pergunta.trim();
-    if (!pergunta) throw new Error('retrieve: a pergunta está vazia');
-    const vetor = await embeddings.embedQuery(pergunta);
-    return { documentos: await buscarSimilares(vetor, topK) };
+    const question = estado.question.trim();
+    if (!question) throw new Error('retrieve: a pergunta está vazia');
+    const vetor = await embeddings.embedQuery(question);
+    return { documents: await buscarSimilares(vetor, topK) };
   };
 }
