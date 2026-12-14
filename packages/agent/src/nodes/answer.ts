@@ -18,7 +18,7 @@ export interface AnswerEstado {
 }
 
 export interface AnswerAtualizacao {
-  answer: string;
+  finalAnswer: string;
 }
 
 /** Factory do nó `answer`: o LLM chega por parâmetro e a saída passa pelo filtro de guardrail. */
@@ -31,6 +31,6 @@ export function criarAnswer({ llm }: AnswerDeps) {
     const { content } = await llm.invoke(prompt);
     if (typeof content !== 'string') throw new Error('answer: o LLM não devolveu texto');
 
-    return { answer: formatarResposta(content, estado.documents) };
+    return { finalAnswer: formatarResposta(content, estado.documents) };
   };
 }

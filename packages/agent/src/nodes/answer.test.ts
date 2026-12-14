@@ -34,13 +34,13 @@ describe('nó answer', () => {
   it('devolve a resposta do LLM seguida do bloco de fontes, sem duplicar sourceUrl', async () => {
     const { llm } = llmFake('A receita líquida foi de R$ 120 bilhões (PETR4, 2024T1).');
 
-    const { answer } = await criarAnswer({ llm })({
+    const { finalAnswer } = await criarAnswer({ llm })({
       question: pergunta,
       documents: [docCvm, docCvmMesmaUrl, docWeb],
       sufficient: true,
     });
 
-    expect(answer).toBe(
+    expect(finalAnswer).toBe(
       [
         'A receita líquida foi de R$ 120 bilhões (PETR4, 2024T1).',
         '',
@@ -54,15 +54,15 @@ describe('nó answer', () => {
   it('troca a resposta inteira pelo aviso quando o LLM recomenda, mantendo as fontes', async () => {
     const { llm } = llmFake('Recomendo comprar PETR4, pois a receita é de R$ 120 bilhões.');
 
-    const { answer } = await criarAnswer({ llm })({
+    const { finalAnswer } = await criarAnswer({ llm })({
       question: 'Devo comprar PETR4?',
       documents: [docCvm],
       sufficient: true,
     });
 
-    expect(answer).toContain(AVISO_GUARDRAIL);
-    expect(answer).not.toMatch(/recomendo|120 bilhões/i);
-    expect(answer).toContain('- PETR4, 2024T1, data-base 31/03/2024');
+    expect(finalAnswer).toContain(AVISO_GUARDRAIL);
+    expect(finalAnswer).not.toMatch(/recomendo|120 bilhões/i);
+    expect(finalAnswer).toContain('- PETR4, 2024T1, data-base 31/03/2024');
   });
 
   it('o prompt instrui a nunca recomendar, a não inventar número e a avisar contexto incompleto', async () => {
