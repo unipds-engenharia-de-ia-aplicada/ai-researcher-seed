@@ -13,6 +13,9 @@ Regras:
 - Responda somente no formato estruturado solicitado.`;
 
 function formatarDocumento(d: DocumentoRecuperado, i: number): string {
+  if (d.origem === 'web') {
+    return `[${i + 1}] ${d.title} (${d.sourceUrl})\n${d.content}`;
+  }
   return `[${i + 1}] ${d.companyName} (${d.ticker}) — ${d.period}\n${d.paragraph}`;
 }
 
