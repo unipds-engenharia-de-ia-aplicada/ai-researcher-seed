@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { criarSearchProvider, makeGoogleCustomSearchProvider, makeSerperProvider } from './index.js';
+import {
+  criarSearchProvider,
+  makeGoogleCustomSearchProvider,
+  makeSerperProvider,
+} from './index.js';
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
@@ -8,9 +12,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('makeSerperProvider', () => {
   it('faz POST com X-API-KEY e mapeia organic', async () => {
-    const fetchFake = vi.fn().mockResolvedValue(
-      jsonResponse({ organic: [{ title: 'T', snippet: 'S', link: 'https://a.com' }] }),
-    );
+    const fetchFake = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse({ organic: [{ title: 'T', snippet: 'S', link: 'https://a.com' }] }),
+      );
     vi.stubGlobal('fetch', fetchFake);
     const r = await makeSerperProvider('k1').search('petr4');
     expect(r).toEqual([{ title: 'T', snippet: 'S', url: 'https://a.com' }]);
@@ -31,9 +37,11 @@ describe('makeSerperProvider', () => {
 
 describe('makeGoogleCustomSearchProvider', () => {
   it('faz GET com key, cx e q e mapeia items', async () => {
-    const fetchFake = vi.fn().mockResolvedValue(
-      jsonResponse({ items: [{ title: 'T', snippet: 'S', link: 'https://b.com' }] }),
-    );
+    const fetchFake = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse({ items: [{ title: 'T', snippet: 'S', link: 'https://b.com' }] }),
+      );
     vi.stubGlobal('fetch', fetchFake);
     const r = await makeGoogleCustomSearchProvider('k2', 'cx1').search('vale 3');
     expect(r).toEqual([{ title: 'T', snippet: 'S', url: 'https://b.com' }]);
@@ -76,12 +84,12 @@ describe('criarSearchProvider', () => {
   });
 
   it('erra se faltar GOOGLE_CX ou GOOGLE_API_KEY', () => {
-    expect(() =>
-      criarSearchProvider({ SEARCH_PROVIDER: 'google', GOOGLE_API_KEY: 'a' }),
-    ).toThrow('GOOGLE_CX');
-    expect(() =>
-      criarSearchProvider({ SEARCH_PROVIDER: 'google', GOOGLE_CX: 'b' }),
-    ).toThrow('GOOGLE_API_KEY');
+    expect(() => criarSearchProvider({ SEARCH_PROVIDER: 'google', GOOGLE_API_KEY: 'a' })).toThrow(
+      'GOOGLE_CX',
+    );
+    expect(() => criarSearchProvider({ SEARCH_PROVIDER: 'google', GOOGLE_CX: 'b' })).toThrow(
+      'GOOGLE_API_KEY',
+    );
   });
 
   it('erra para provider desconhecido', () => {
