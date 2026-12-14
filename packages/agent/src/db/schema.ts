@@ -42,3 +42,28 @@ export const documentos = pgTable(
 
 export type Documento = typeof documentos.$inferSelect;
 export type NovoDocumento = typeof documentos.$inferInsert;
+
+/**
+ * Um chunk de uma página web encontrada pelo nó `webSearch`. Diferente de `documentos`,
+ * é enriquecimento temporário: depois de `expiresAt` o chunk deixa de ser recuperado.
+ */
+export const documentosWeb = pgTable(
+  'documentos_web',
+  {
+    id: serial('id').primaryKey(),
+    /** Query enviada ao provedor de busca que levou a esta página. */
+    query: text('query').notNull(),
+    title: text('title').notNull(),
+    content: text('content').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    embedding: vector('embedding', { dimensions: 768 }),
+  },
+  (t) => [
+    index('documentos_web_embedding_hnsw_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
+  ],
+);
+
+export type DocumentoWeb = typeof documentosWeb.$inferSelect;
+export type NovoDocumentoWeb = typeof documentosWeb.$inferInsert;
