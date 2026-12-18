@@ -63,7 +63,7 @@ function agruparPorEmpresa(linhas: LinhaCvm[]): Map<string, LinhaCvm[]> {
   return porEmpresa;
 }
 
-function demonstrativosVazios(): DemonstrativosAno {
+export function demonstrativosVazios(): DemonstrativosAno {
   return {
     bpaCon: new Map(),
     bpaInd: new Map(),
@@ -130,7 +130,7 @@ interface DemonstrativosEmpresa {
  * mesmo sendo uma das maiores do varejo). Usa consolidado quando existe; cai pro individual
  * quando não — sempre as quatro demonstrações da mesma variante, nunca misturadas.
  */
-function demonstrativosDaEmpresa(
+export function demonstrativosDaEmpresa(
   ano: DemonstrativosAno,
   cdCvm: string,
 ): DemonstrativosEmpresa | undefined {
@@ -175,7 +175,7 @@ function filtroBase(
   );
 }
 
-function buscarConta(
+export function buscarConta(
   linhas: LinhaCvm[],
   cdConta: string,
   dtRefer: string,
@@ -194,7 +194,7 @@ function buscarConta(
  * caso de mais de um candidato, fica com o de código mais raso (menos pontos), que é sempre
  * a linha-resumo, não uma sub-linha de mesmo nome.
  */
-function buscarContaPorDescricao(
+export function buscarContaPorDescricao(
   linhas: LinhaCvm[],
   descricoesAceitas: string[],
   dtRefer: string,
@@ -214,13 +214,13 @@ function buscarContaPorDescricao(
   return escolherMaiorVersao(candidatos.filter((l) => profundidade(l) === menorProfundidade));
 }
 
-function valorConta(linha: LinhaCvm): ValorConta {
+export function valorConta(linha: LinhaCvm): ValorConta {
   const escalaMoeda = linha.ESCALA_MOEDA === 'UNIDADE' ? 'UNIDADE' : 'MIL';
   return { valor: Number(linha.VL_CONTA), escalaMoeda };
 }
 
 /** Subtrai duas leituras cruas da CVM sem converter escala — a conversão acontece uma única vez, na normalização. */
-function subtrairValorConta(atual: ValorConta, anterior: ValorConta): ValorConta {
+export function subtrairValorConta(atual: ValorConta, anterior: ValorConta): ValorConta {
   if (atual.escalaMoeda !== anterior.escalaMoeda) {
     throw new Error(
       `ESCALA_MOEDA divergente entre trimestres da mesma empresa (${atual.escalaMoeda} vs ${anterior.escalaMoeda}) — dado anômalo, não dá pra subtrair com segurança.`,
@@ -229,21 +229,21 @@ function subtrairValorConta(atual: ValorConta, anterior: ValorConta): ValorConta
   return { valor: atual.valor - anterior.valor, escalaMoeda: atual.escalaMoeda };
 }
 
-function periodoLabel(mes: Mes, ano: number): string {
+export function periodoLabel(mes: Mes, ano: number): string {
   return `${mes / 3}T${String(ano).slice(2)}`;
 }
 
-function periodEndIso(ano: number, mes: number): string {
+export function periodEndIso(ano: number, mes: number): string {
   const ultimoDia = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   return `${ano}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
 }
 
-function inicioTrimestreIso(ano: number, mes: Mes): string {
+export function inicioTrimestreIso(ano: number, mes: Mes): string {
   const mesInicio = mes - 2;
   return `${ano}-${String(mesInicio).padStart(2, '0')}-01`;
 }
 
-function candidatosTrimestres(hoje: Date, quantidade: number): TrimestreCandidato[] {
+export function candidatosTrimestres(hoje: Date, quantidade: number): TrimestreCandidato[] {
   const candidatos: TrimestreCandidato[] = [];
   let mesTrimestre = (Math.ceil((hoje.getUTCMonth() + 1) / 3) * 3) as Mes;
   let anoTrimestre = hoje.getUTCFullYear();
